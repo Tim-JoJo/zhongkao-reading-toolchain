@@ -115,7 +115,7 @@ mcp__zhongkao-mcp__draw_blueprint(article_has_title=true)   # 文章已有标题
 每题按以下顺序生成：
 
 1. **写能力指标**：学生需要展示什么阅读理解能力。
-2. **标证据段落**：先按上一步"段落落点规划"确认该题对应哪个段落，再在段落内精确定位支持正确答案的句子，标注证据跨度（同句/同段跨句/跨段）。全文题（排序、主旨）例外，不绑单段。
+2. **标证据段落**：先按上一步"段落落点规划"确认该题对应哪个段落，再在段落内精确定位支持正确答案的句子，标注证据跨度（同句/同段跨句/跨段）；**同时记下该题的数字段号（`answer_paragraph`），第 6 步随题目传入 `validate_questions`，参与证据段落单调性机器校验**。全文题（排序、主旨）例外，不绑单段、不传该字段。
 3. **写推理链**：从证据到正确答案的 1—3 步推理过程。
 4. **写正确项**：对原文做**真正的同义转述或概括**，不照抄原句（判定口径见下方「正确项防照抄」）。
 5. **设计干扰项**：从 8 种允许的干扰机制中选择，确保与正确项同词性、同句式、相近长度和同抽象层级；**写完正确项后把干扰项扩写到同等信息量**，而不是把正确项删短。
@@ -208,11 +208,12 @@ mcp__zhongkao-mcp__draw_blueprint(article_has_title=true)   # 文章已有标题
 
 ```
 mcp__zhongkao-mcp__validate_questions(
-    questions=[{"id": 1, "stem": "...", "options": [...], "answer": "D", "type": "detail"}, ...],
+    questions=[{"id": 1, "stem": "...", "options": [...], "answer": "D", "type": "detail", "answer_paragraph": 1}, ...],
     option_count=4,
     article_has_title=true,  # 文章自带标题时必传（与第 3 步 draw_blueprint 同名参数同源）
     body="正文（带中文注释版）"   # 建议必传：额外校验题干引号里的词是否仍在正文 + 正确项是否照抄正文
 )
+# answer_paragraph = 第 4 步记录的数字段号；排序/主旨等全文题省略该字段
 ```
 
 > **文章自带标题时须加传 `article_has_title=true`**：validator 据此放宽 main_idea 硬性覆盖——带标题文章 Q5 已按硬性规则改出推断题，main_idea 仅在 Q3 抽中 I-08（自动转 M-03）时出现；不传该参数则 type_coverage 必报 `review_required` 且重抽蓝图无法消除。python 兜底路径同理：`run_validate_questions(questions, option_count, article_has_title)`。
